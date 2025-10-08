@@ -88,7 +88,11 @@ Expense Manager is a comprehensive personal finance application designed to help
    URL=your_mongodb_connection_string
    SECRET=your_jwt_secret_key
    GEMINI_API_KEY=your_google_gemini_api_key
+   PORT=5001
+   CORS_ORIGIN=http://localhost:3000
    ```
+   
+   **Note**: For production, update `CORS_ORIGIN` with your frontend domain(s). See `backend/CORS_CONFIG.md` for detailed CORS configuration guide.
 
 4. Start the backend server:
    ```

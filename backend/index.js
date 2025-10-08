@@ -9,6 +9,7 @@ const cors = require('cors');
 const SECRET = process.env.SECRET;
 const URL = process.env.URL;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
 if (!GEMINI_API_KEY) {
     console.warn('GEMINI_API_KEY not found in environment variables. Receipt processing will not work.');
@@ -21,11 +22,27 @@ const incomeRoutes = require('./routes/income');
 const receiptRoutes = require('./routes/receipts');
 
 const app = express();
-const PORT = 5001 || process.env.PORT;
+const PORT = process.env.PORT || 5001;
 
+// Parse CORS origins from environment variable (comma-separated)
+const allowedOrigins = CORS_ORIGIN.split(',').map(origin => origin.trim());
+
+// CORS configuration
 app.use(cors({
-    origin: ['http://localhost:3000', 'https://expense-manager-uzof.vercel.app'],
-    credentials: true
+    origin: function (origin, callback) {
+        // Allow requests with no origin (like mobile apps, Postman, or same-origin)
+        if (!origin) return callback(null, true);
+        
+        if (allowedOrigins.indexOf(origin) !== -1 || allowedOrigins.includes('*')) {
+            callback(null, true);
+        } else {
+            console.warn(`CORS blocked request from origin: ${origin}`);
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
 
